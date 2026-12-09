@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BICS Law Faculty, CU — Treasury &amp; Well-Wisher Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-brand-900 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-700 border border-brand-600 flex items-center justify-center shrink-0">
+            <i data-lucide="scale" class="w-5 h-5 text-emerald-200"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">BICS Law Faculty, CU</h1>
+            <p class="text-xs text-emerald-200">Well-Wisher Contributions &amp; Treasury Portal</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="header-balance-pill" class="hidden sm:flex items-center gap-1.5 bg-brand-800 border border-brand-700 px-3 py-1.5 rounded-lg text-xs font-medium">
+            <span class="text-emerald-200">Balance:</span>
+            <span id="header-balance-value" class="font-bold text-white tabular-nums">৳0</span>
+          </div>
+
+          <div id="auth-controls" class="flex items-center gap-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="main-nav" class="flex items-center gap-1 overflow-x-auto pb-0 border-t border-brand-800/80 pt-1 text-sm">
+        <!-- Rendered by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Print Header (only visible when printing) -->
+  <div class="hidden print:block px-6 pt-4 pb-2 border-b border-slate-300">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">BICS Law Faculty, CU — Financial Report</h1>
+        <p id="print-subtitle" class="text-xs text-slate-600 mt-0.5"></p>
+      </div>
+      <div class="text-right text-xs text-slate-500">
+        <p id="print-timestamp"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div id="app-content">
+      <!-- Rendered by JS -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>BICS Law Faculty, University of Chittagong &bull; Treasury &amp; Well-Wisher Management</p>
+      <p id="storage-status" class="flex items-center gap-1.5"></p>
+    </div>
+  </footer>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <!-- Modal content injected here -->
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+  <script>
+    // =========================================================
+    // Constants & Configuration
+    // =========================================================
+    const STORAGE_KEY = 'bics_law_cu_finance_v1';
+    const AUTH_KEY = 'bics_law_cu_auth_v1';
+
+    const MONTHS = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const EXPENSE_CATEGORIES = [
+      'Student Welfare',
+      'Events & Seminars',
+      'Books & Study Materials',
+      'Printing & Publicity',
+      'Refreshments',
+      'Office & Stationery',
+      'Transport & Logistics',
+      'Miscellaneous'
+    ];
+
+    const COMMITTEE_ACCOUNTS = [
+      { email: 'treasurer@bicslawcu.org', passcode: 'BICS2026', name: 'Tanvir Ahmed', role: 'Treasurer' },
+      { email: 'secretary@bicslawcu.org', passcode: 'LAWCU26', name: 'Nusrat Jahan', role: 'General Secretary' }
+    ];
+
+    // =========================================================
+    // Seed Data (2025-2026 realistic BICS Law Faculty, CU data)
+    // =========================================================
+    function getDefaultData() {
+      return {
+        settings: {
+          openingBalance: 15000,
+          publishPublicSummary: false
+        },
+        wellWishers: [
+          { id: 'ww_1', name: 'Adv. Mahmudul Hasan', phoneRaw: '01711-234567', phoneDigits: '8801711234567' },
+          { id: 'ww_2', name: 'Barrister Farhana Yasmin', phoneRaw: '+880 1819-876543', phoneDigits: '8801819876543' },
+          { id: 'ww_3', name: 'Md. Shafiqul Islam (LL.B \'18)', phoneRaw: '01912345678', phoneDigits: '8801912345678' },
+          { id: 'ww_4', name: 'Dr. Kamrul Ahsan', phoneRaw: '01755-667788', phoneDigits: '8801755667788' },
+          { id: 'ww_5', name: 'Tasnim Tabassum', phoneRaw: '+8801670112233', phoneDigits: '8801670112233' }
+        ],
+        contributions: [
+          { id: 'con_1', wellWisherId: 'ww_1', amount: 3000, paymentDate: '2026-10-08', coveredMonth: 10, coveredYear: 2026, note: 'October monthly commitment' },
+          { id: 'con_2', wellWisherId: 'ww_2', amount: 5000, paymentDate: '2026-10-12', coveredMonth: 10, coveredYear: 2026, note: 'October support' },
+          { id: 'con_3', wellWisherId: 'ww_3', amount: 1500, paymentDate: '2026-11-04', coveredMonth: 10, coveredYear: 2026, note: 'Late payment for October' },
+          { id: 'con_4', wellWisherId: 'ww_1', amount: 3000, paymentDate: '2026-11-10', coveredMonth: 11, coveredYear: 2026, note: 'November commitment' },
+          { id: 'con_5', wellWisherId: 'ww_4', amount: 4000, paymentDate: '2026-11-18', coveredMonth: 11, coveredYear: 2026, note: 'Book bank contribution' },
+          { id: 'con_6', wellWisherId: 'ww_5', amount: 2000, paymentDate: '2026-11-22', coveredMonth: 11, coveredYear: 2026, note: 'First installment' },
+          { id: 'con_7', wellWisherId: 'ww_5', amount: 1000, paymentDate: '2026-11-28', coveredMonth: 11, coveredYear: 2026, note: 'Second installment for Nov' },
+          { id: 'con_8', wellWisherId: 'ww_2', amount: 5000, paymentDate: '2026-12-03', coveredMonth: 11, coveredYear: 2026, note: 'Late payment credited to November' },
+          { id: 'con_9', wellWisherId: 'ww_1', amount: 3000, paymentDate: '2026-12-05', coveredMonth: 12, coveredYear: 2026, note: 'December commitment' },
+          { id: 'con_10', wellWisherId: 'ww_3', amount: 2000, paymentDate: '2026-12-07', coveredMonth: 12, coveredYear: 2026, note: 'December support' },
+          { id: 'con_11', wellWisherId: 'ww_4', amount: 4000, paymentDate: '2026-12-08', coveredMonth: 12, coveredYear: 2026, note: 'December contribution' }
+        ],
+        expenses: [
+          { id: 'exp_1', date: '2026-10-15', amount: 4200, category: 'Books & Study Materials', purpose: 'Constitutional Law & Jurisprudence reference copies for library', paidBy: 'Tanvir Ahmed' },
+          { id: 'exp_2', date: '2026-10-24', amount: 1850, category: 'Refreshments', purpose: 'Freshers orientation discussion circle', paidBy: 'Nusrat Jahan' },
+          { id: 'exp_3', date: '2026-11-09', amount: 3500, category: 'Student Welfare', purpose: 'Semester exam fee assistance for 2nd year student', paidBy: 'Tanvir Ahmed' },
+          { id: 'exp_4', date: '2026-11-21', amount: 2400, category: 'Events & Seminars', purpose: 'Moot Court workshop banner & guest honorarium', paidBy: 'Rakibul Hasan' },
+          { id: 'exp_5', date: '2026-12-02', amount: 1250, category: 'Printing & Publicity', purpose: 'Law Faculty bulletin & notice board prints', paidBy: 'Nusrat Jahan' },
+          { id: 'exp_6', date: '2026-12-06', amount: 2800, category: 'Student Welfare', purpose: 'Winter study camp & stationery kits', paidBy: 'Tanvir Ahmed' }
+        ]
+      };
+    }
+
+    // =========================================================
+    // Application State
+    // =========================================================
+    let db = loadDatabase();
+    let session = loadSession();
+    let activeTab = 'dashboard';
+    let reportFilter = { year: 2026, month: 12 }; // month: 0 = All Year, 1-12 = specific month
+    let registerState = { year: 2026, search: '' };
+    let contribFilter = { year: 2026, month: 0, search: '' };
+    let expenseFilter = { year: 2026, month: 0, category: 'ALL', search: '' };
+    let cashChartInstance = null;
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.wellWishers) && Array.isArray(parsed.contributions) && Array.isArray(parsed.expenses)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Storage read failed, using in-memory defaults.', e);
+      }
+      const seeded = getDefaultData();
+      saveDatabase(seeded);
+      return seeded;
+    }
+
+    function saveDatabase(dataObj = db) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+        updateStorageStatus(true);
+      } catch (e) {
+        console.warn('Storage write failed.', e);
+        updateStorageStatus(false);
+      }
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.signedIn) return parsed;
+        }
+      } catch (e) {}
+      return { signedIn: false, user: null };
+    }
+
+    function saveSession() {
+      try {
+        localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+      } catch (e) {}
+    }
+
+    function updateStorageStatus(persisted) {
+      const el = document.getElementById('storage-status');
+      if (!el) return;
+      if (persisted) {
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>Saved locally in browser</span>';
+      } else {
+        el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span><span>Session-only storage</span>';
+      }
+    }
+
+    // =========================================================
+    // Formatting & Validation Utilities
+    // =========================================================
+    function formatTaka(amount) {
+      const num = Number(amount) || 0;
+      return '৳' + num.toLocaleString('en-BD', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateDisplay(isoDate) {
+      if (!isoDate) return '—';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    /**
+     * Validates and normalizes Bangladeshi mobile numbers.
+     * Accepts:
+     * - 01XXXXXXXXX (11 digits)
+     * - +8801XXXXXXXXX (14 chars)
+     * - 8801XXXXXXXXX (13 digits)
+     * with optional spaces or hyphens.
+     * Returns { valid: boolean, digits: '8801XXXXXXXXX', localDisplay: '01XXXXXXXXX', error?: string }
+     */
+    function parseBangladeshPhone(input) {
+      if (!input || typeof input !== 'string') {
+        return { valid: false, error: 'Mobile number is required.' };
+      }
+      const cleaned = input.replace(/[\s\-()]/g, '');
+      let digitsOnly = cleaned.startsWith('+') ? cleaned.slice(1) : cleaned;
+
+      if (!/^\d+$/.test(digitsOnly)) {
+        return { valid: false, error: 'Phone number must contain digits only (plus optional +880, spaces, or hyphens).' };
+      }
+
+      if (digitsOnly.startsWith('01') && digitsOnly.length === 11) {
+        digitsOnly = '88' + digitsOnly;
+      } else if (digitsOnly.startsWith('8801') && digitsOnly.length === 13) {
+        // already 8801XXXXXXXXX
+      } else {
+        return { valid: false, error: 'Enter a valid Bangladeshi number: 01XXXXXXXXX or +8801XXXXXXXXX.' };
+      }
+
+      // Check valid BD operator prefix (013-019)
+      const operatorDigit = digitsOnly[4];
+      if (!/[3-9]/.test(operatorDigit)) {
+        return { valid: false, error: 'Invalid Bangladeshi mobile operator prefix (must be 013–019).' };
+      }
+
+      const localDisplay = '0' + digitsOnly.slice(3);
+      return {
+        valid: true,
+        digits: digitsOnly,
+        localDisplay: localDisplay.slice(0, 5) + '-' + localDisplay.slice(5)
+      };
+    }
+
+    function buildWhatsAppUrl(digits) {
+      if (!digits) return '#';
+      const clean = String(digits).replace(/\D/g, '');
+      return `https://wa.me/${clean}`;
+    }
+
+    function generateId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function getWellWisherById(id) {
+      return db.wellWishers.find(w => w.id === id) || null;
+    }
+
+    function getAvailableYears() {
+      const years = new Set([2025, 2026, 2027]);
+      db.contributions.forEach(c => {
+        if (c.coveredYear) years.add(Number(c.coveredYear));
+        if (c.paymentDate) years.add(Number(c.paymentDate.slice(0, 4)));
+      });
+      db.expenses.forEach(e => {
+        if (e.date) years.add(Number(e.date.slice(0, 4)));
+      });
+      return Array.from(years).sort((a, b) => b - a);
+    }
+
+    // =========================================================
+    // Financial Calculations (Actual Payment Date Basis)
+    // =========================================================
+    function computeOverallBalance() {
+      const baseOpening = Number(db.settings.openingBalance) || 0;
+      const totalReceipts = db.contributions.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+      const totalExpenses = db.expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      return {
+        baseOpening,
+        totalReceipts,
+        totalExpenses,
+        currentBalance: baseOpening + totalReceipts - totalExpenses
+      };
+    }
+
+    /**
+     * Cash-basis report for a given year and optional month (0 = whole year, 1-12 = specific month).
+     * Uses actual paymentDate for contributions and date for expenses.
+     */
+    function computeCashReport(year, month) {
+      const baseOpening = Number(db.settings.openingBalance) || 0;
+      const startDate = month === 0
+        ? `${year}-01-01`
+        : `${year}-${String(month).padStart(2, '0')}-01`;
+      const endDate = month === 0
+        ? `${year}-12-31`
+        : `${year}-${String(month).padStart(2, '0')}-31`;
+
+      let priorReceipts = 0;
+      let priorExpenses = 0;
+      const periodContributions = [];
+      const periodExpenses = [];
+
+      db.contributions.forEach(c => {
+        if (!c.paymentDate) return;
+        if (c.paymentDate < startDate) {
+          priorReceipts += Number(c.amount) || 0;
+        } else if (c.paymentDate >= startDate && c.paymentDate <= endDate) {
+          periodContributions.push(c);
+        }
+      });
+
+      db.expenses.forEach(e => {
+        if (!e.date) return;
+        if (e.date < startDate) {
+          priorExpenses += Number(e.amount) || 0;
+        } else if (e.date >= startDate && e.date <= endDate) {
+          periodExpenses.push(e);
+        }
+      });
+
+      const openingBalance = baseOpening + priorReceipts - priorExpenses;
+      const receipts = periodContributions.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const expenses = periodExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const closingBalance = openingBalance + receipts - expenses;
+
+      return {
+        openingBalance,
+        receipts,
+        expenses,
+        closingBalance,
+        periodContributions: periodContributions.sort((a, b) => b.paymentDate.localeCompare(a.paymentDate)),
+        periodExpenses: periodExpenses.sort((a, b) => b.date.localeCompare(a.date))
+      };
+    }
+
+    // =========================================================
+    // Toast & Modal Helpers
+    // =========================================================
+    function showToast(message, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 transition-all duration-200 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      root.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function openModal(htmlContent, maxWidthClass = 'max-w-lg') {
+      const root = document.getElementById('modal-root');
+      const card = document.getElementById('modal-card');
+      card.className = `bg-white rounded-2xl shadow-xl border border-slate-200 w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto`;
+      card.innerHTML = htmlContent;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function openConfirmDeleteModal(title, message, onConfirm) {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-slate-900">${escapeHtml(title)}</h3>
+              <p class="text-sm text-slate-600 mt-1">${escapeHtml(message)}</p>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 mt-6">
+            <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700">Delete Record</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeModal);
+      document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+        closeModal();
+        onConfirm();
+      });
+    }
+
+    // =========================================================
+    // Authentication & Privacy Controls
+    // =========================================================
+    function openSignInModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Committee Sign In</h3>
+                <p class="text-xs text-slate-500">Authorized BICS Law Faculty, CU members</p>
+              </div>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <form id="signin-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Committee Email</label>
+              <input type="email" id="signin-email" required placeholder="treasurer@bicslawcu.org" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Passcode</label>
+              <input type="password" id="signin-passcode" required placeholder="Enter committee passcode" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <p id="signin-error" class="text-xs text-rose-600 hidden"></p>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-slate-700">Demo Committee Access</span>
+                <button type="button" id="fill-demo-btn" class="text-brand-700 font-semibold hover:underline">Fill Treasurer Demo</button>
+              </div>
+              <p>Treasurer: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">treasurer@bicslawcu.org</code> / <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">BICS2026</code></p>
+              <p>Secretary: <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">secretary@bicslawcu.org</code> / <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">LAWCU26</code></p>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-medium hover:bg-brand-800">Sign In</button>
+            </div>
+          </form>
+        </div>
+      `, 'max-w-md');
+
+      document.getElementById('fill-demo-btn').addEventListener('click', () => {
+        document.getElementById('signin-email').value = 'treasurer@bicslawcu.org';
+        document.getElementById('signin-passcode').value = 'BICS2026';
+      });
+
+      document.getElementById('signin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('signin-email').value.trim().toLowerCase();
+        const pass = document.getElementById('signin-passcode').value.trim();
+        const match = COMMITTEE_ACCOUNTS.find(a => a.email === email && a.passcode === pass);
+        if (!match) {
+          const err = document.getElementById('signin-error');
+          err.textContent = 'Invalid committee email or passcode.';
+          err.classList.remove('hidden');
+          return;
+        }
+        session = { signedIn: true, user: { name: match.name, role: match.role, email: match.email } };
+        saveSession();
+        closeModal();
+        showToast(`Signed in as ${match.name} (${match.role})`);
+        renderApp();
+      });
+    }
+
+    function signOut() {
+      session = { signedIn: false, user: null };
+      saveSession();
+      activeTab = 'dashboard';
+      showToast('Signed out. Private records are now hidden.', 'info');
+      renderApp();
+    }
+
+    function togglePublicSummary() {
+      if (!session.signedIn) return;
+      db.settings.publishPublicSummary = !db.settings.publishPublicSummary;
+      saveDatabase();
+      showToast(
+        db.settings.publishPublicSummary
+          ? 'Public summary totals are now published (names & phones remain private).'
+          : 'Public summary totals hidden. Portal is now fully private.',
+        'info'
+      );
+      renderApp();
+    }
+
+    // =========================================================
+    // Header & Navigation Rendering
+    // =========================================================
+    function renderHeader() {
+      const overall = computeOverallBalance();
+      const pill = document.getElementById('header-balance-pill');
+      const valEl = document.getElementById('header-balance-value');
+      if (session.signedIn || db.settings.publishPublicSummary) {
+        pill.classList.remove('hidden');
+        pill.classList.add('sm:flex');
+        valEl.textContent = formatTaka(overall.currentBalance);
+      } else {
+        pill.classList.add('hidden');
+        pill.classList.remove('sm:flex');
+      }
+
+      const authEl = document.getElementById('auth-controls');
+      if (session.signedIn) {
+        authEl.innerHTML = `
+          <div class="hidden md:flex items-center gap-2 bg-brand-800/80 px-3 py-1.5 rounded-lg text-xs">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-300"></i>
+            <span class="font-medium">${escapeHtml(session.user.name)}</span>
+            <span class="text-emerald-300">(${escapeHtml(session.user.role)})</span>
+          </div>
+          <button type="button" id="signout-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Sign Out</span>
+          </button>
+        `;
+        document.getElementById('signout-btn').addEventListener('click', signOut);
+      } else {
+        authEl.innerHTML = `
+          <button type="button" id="signin-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-brand-900 hover:bg-emerald-50 text-xs font-semibold shadow-xs transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Committee Sign In</span>
+          </button>
+        `;
+        document.getElementById('signin-btn').addEventListener('click', openSignInModal);
+      }
+
+      const navEl = document.getElementById('main-nav');
+      const tabs = session.signedIn
+        ? [
+            { id: 'dashboard', label: 'Dashboard & Reports', icon: 'layout-dashboard' },
+            { id: 'register', label: 'Annual Register', icon: 'table-2' },
+            { id: 'contributions', label: 'Contributions', icon: 'hand-coins' },
+            { id: 'expenses', label: 'Expenses', icon: 'receipt' },
+            { id: 'wellwishers', label: 'Well-Wishers', icon: 'users' }
+          ]
+        : [
+            { id: 'dashboard', label: 'Public Overview', icon: 'layout-dashboard' }
+          ];
+
+      if (!tabs.some(t => t.id === activeTab)) {
+        activeTab = 'dashboard';
+      }
+
+      navEl.innerHTML = tabs.map(t => {
+        const isActive = activeTab === t.id;
+        return `
+          <button type="button" data-tab="${t.id}" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2.5 border-b-2 text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+            isActive
+              ? 'border-emerald-300 text-white'
+              : 'border-transparent text-emerald-200 hover:text-white hover:border-emerald-400/50'
+          }">
+            <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      navEl.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          renderApp();
+        });
+      });
+    }
+
+    // =========================================================
+    // View 1: Dashboard & Reports
+    // =========================================================
+    function renderDashboard(container) {
+      const canViewSummary = session.signedIn || db.settings.publishPublicSummary;
+
+      if (!canViewSummary) {
+        container.innerHTML = `
+          <div class="max-w-xl mx-auto mt-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-8 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="shield-alert" class="w-7 h-7"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Private Committee Portal</h2>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Contributor names, individual payment histories, contact details, and treasury records for <strong>BICS Law Faculty, CU</strong> are private by default.
+            </p>
+            <p class="text-xs text-slate-500 mt-2">
+              Authorized committee members can sign in to manage records or publish aggregate summary totals.
+            </p>
+            <button type="button" id="hero-signin-btn" class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 shadow-xs transition">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Sign In as Committee Member</span>
+            </button>
+          </div>
+        `;
+        document.getElementById('hero-signin-btn').addEventListener('click', openSignInModal);
+        return;
+      }
+
+      const years = getAvailableYears();
+      const cash = computeCashReport(reportFilter.year, reportFilter.month);
+      const overall = computeOverallBalance();
+      const periodLabel = reportFilter.month === 0
+        ? `Full Year ${reportFilter.year}`
+        : `${MONTHS[reportFilter.month - 1]} ${reportFilter.year}`;
+
+      // Update print header
+      document.getElementById('print-subtitle').textContent = `${periodLabel} Cash Report (Actual Payment Date Basis) — ${session.signedIn ? 'Committee Internal Report' : 'Public Summary Report'}`;
+      document.getElementById('print-timestamp').textContent = `Generated: ${new Date().toLocaleString('en-GB')}`;
+
+      // Who contributed in selected period (grouped by well-wisher, only shown when signedIn)
+      const contribByPerson = new Map();
+      cash.periodContributions.forEach(c => {
+        const ww = getWellWisherById(c.wellWisherId);
+        const name = ww ? ww.name : 'Unknown';
+        contribByPerson.set(name, (contribByPerson.get(name) || 0) + (Number(c.amount) || 0));
+      });
+      const contributorList = Array.from(contribByPerson.entries()).sort((a, b) => b[1] - a[1]);
+
+      // Expense breakdown by category
+      const expByCat = new Map();
+      cash.periodExpenses.forEach(e => {
+        expByCat.set(e.category, (expByCat.get(e.category) || 0) + (Number(e.amount) || 0));
+      });
+      const categoryBreakdown = Array.from(expByCat.entries()).sort((a, b) => b[1] - a[1]);
+
+      container.innerHTML = `
+        <!-- Committee Controls Banner -->
+        ${session.signedIn ? `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-3 shadow-xs no-print">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="dash-add-contrib-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Record Contribution</span>
+              </button>
+              <button type="button" id="dash-add-expense-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-semibold hover:bg-slate-900 transition">
+                <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                <span>Record Expense</span>
+              </button>
+              <button type="button" id="edit-opening-bal-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-medium hover:bg-slate-50 transition">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+                <span>Opening Balance: ${formatTaka(db.settings.openingBalance)}</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-700 font-medium">
+                <input type="checkbox" id="publish-summary-toggle" ${db.settings.publishPublicSummary ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-brand-700 focus:ring-brand-600" />
+                <span>Publish Public Summary Totals</span>
+              </label>
+            </div>
+          </div>
+        ` : `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-emerald-900 no-print">
+            <div class="flex items-center gap-2">
+              <i data-lucide="eye" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+              <span><strong>Public Summary View:</strong> Aggregate totals are published. Contributor names, individual payments, and phone numbers are kept private.</span>
+            </div>
+          </div>
+        `}
+
+        <!-- Three At-A-Glance Questions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <!-- Q1: Who contributed? -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs print-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">Who Contributed (${escapeHtml(periodLabel)})?</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-slate-900 tabular-nums">${formatTaka(cash.receipts)}</span>
+                <span class="text-xs text-slate-500">from ${contribByPerson.size} well-wisher${contribByPerson.size === 1 ? '' : 's'}</span>
+              </div>
+              ${session.signedIn ? `
+                <div class="mt-3 space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                  ${contributorList.length > 0
+                    ? contributorList.map(([name, amt]) => `
+                      <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0">
+                        <span class="text-slate-700 font-medium truncate pr-2">${escapeHtml(name)}</span>
+                        <span class="text-emerald-700 font-semibold tabular-nums shrink-0">${formatTaka(amt)}</span>
+                      </div>
+                    `).join('')
+                    : '<p class="text-xs text-slate-400 italic">No payments received in this period.</p>'
+                  }
+                </div>
+              ` : `
+                <p class="mt-3 text-xs text-slate-500 italic">Individual contributor names are private. Sign in to view details.</p>
+              `}
+            </div>
+          </div>
+
+          <!-- Q2: How much did we spend? -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs print-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-rose-700">How Much Did We Spend?</span>
+                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <i data-lucide="trending-down" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-slate-900 tabular-nums">${formatTaka(cash.expenses)}</span>
+                <span class="text-xs text-slate-500">across ${cash.periodExpenses.length} expense${cash.periodExpenses.length === 1 ? '' : 's'}</span>
+              </div>
+              <div class="mt-3 space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                ${categoryBreakdown.length > 0
+                  ? categoryBreakdown.map(([cat, amt]) => `
+                    <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0">
+                      <span class="text-slate-700 truncate pr-2">${escapeHtml(cat)}</span>
+                      <span class="text-rose-700 font-semibold tabular-nums shrink-0">${formatTaka(amt)}</span>
+                    </div>
+                  `).join('')
+                  : '<p class="text-xs text-slate-400 italic">No expenses recorded in this period.</p>'
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Q3: What is our current balance? -->
+          <div class="bg-brand-900 text-white rounded-2xl p-5 shadow-sm print-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-200">What Is Our Current Balance?</span>
+                <div class="w-8 h-8 rounded-lg bg-brand-800 text-emerald-200 flex items-center justify-center">
+                  <i data-lucide="landmark" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="mt-2">
+                <span class="text-3xl font-bold tabular-nums">${formatTaka(overall.currentBalance)}</span>
+                <p class="text-xs text-emerald-200 mt-1">Total available funds right now</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-brand-800 text-xs space-y-1">
+              <div class="flex justify-between">
+                <span class="text-emerald-200">${escapeHtml(periodLabel)} Closing:</span>
+                <span class="font-bold tabular-nums">${formatTaka(cash.closingBalance)}</span>
+              </div>
+              <div class="flex justify-between text-emerald-300/90">
+                <span>Formula:</span>
+                <span>Opening + Receipts &minus; Expenses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Filter & Cash-Basis Statement -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 mb-6 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Cash Flow Report &mdash; ${escapeHtml(periodLabel)}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Calculated using <strong>actual payment dates</strong> so late contributions appear in the month cash was received.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <select id="report-month-select" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+                <option value="0" ${reportFilter.month === 0 ? 'selected' : ''}>All Months (Annual)</option>
+                ${MONTHS.map((m, idx) => `<option value="${idx + 1}" ${reportFilter.month === idx + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+              <select id="report-year-select" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+                ${years.map(y => `<option value="${y}" ${reportFilter.year === y ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+              <button type="button" id="print-report-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Print</span>
+              </button>
+              <button type="button" id="export-report-csv-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs sm:text-sm font-medium hover:bg-brand-800">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Balance Equation Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+              <p class="text-xs text-slate-500">Opening Balance</p>
+              <p class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">${formatTaka(cash.openingBalance)}</p>
+            </div>
+            <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200/80">
+              <p class="text-xs text-emerald-700">+ Cash Receipts</p>
+              <p class="text-lg font-bold text-emerald-800 tabular-nums mt-0.5">${formatTaka(cash.receipts)}</p>
+            </div>
+            <div class="bg-rose-50/70 rounded-xl p-3 border border-rose-200/80">
+              <p class="text-xs text-rose-700">&minus; Expenses Paid</p>
+              <p class="text-lg font-bold text-rose-800 tabular-nums mt-0.5">${formatTaka(cash.expenses)}</p>
+            </div>
+            <div class="bg-brand-50 rounded-xl p-3 border border-brand-200">
+              <p class="text-xs text-brand-800 font-medium">= Closing Balance</p>
+              <p class="text-lg font-bold text-brand-900 tabular-nums mt-0.5">${formatTaka(cash.closingBalance)}</p>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="mt-4 no-print">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">${reportFilter.year} Monthly Receipts vs. Expenses (Actual Payment Date)</h3>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="cashflow-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Cash Ledger (Signed-in only) or Category Summary (Public) -->
+        ${session.signedIn ? `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 print-break-inside-avoid">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 print-card">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Receipts in ${escapeHtml(periodLabel)} (${cash.periodContributions.length})</h3>
+              ${cash.periodContributions.length > 0 ? `
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-200 text-slate-500">
+                        <th class="py-2 pr-2">Paid On</th>
+                        <th class="py-2 pr-2">Contributor</th>
+                        <th class="py-2 pr-2">Covers</th>
+                        <th class="py-2 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${cash.periodContributions.map(c => {
+                        const ww = getWellWisherById(c.wellWisherId);
+                        return `
+                          <tr>
+                            <td class="py-2 pr-2 text-slate-600 whitespace-nowrap">${formatDateDisplay(c.paymentDate)}</td>
+                            <td class="py-2 pr-2 font-medium text-slate-900">${escapeHtml(ww ? ww.name : 'Unknown')}</td>
+                            <td class="py-2 pr-2 text-slate-500">${SHORT_MONTHS[c.coveredMonth - 1]} ${c.coveredYear}</td>
+                            <td class="py-2 text-right font-semibold text-emerald-700 tabular-nums">${formatTaka(c.amount)}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<p class="text-xs text-slate-400 italic">No cash receipts in this period.</p>'}
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 print-card">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Expenses in ${escapeHtml(periodLabel)} (${cash.periodExpenses.length})</h3>
+              ${cash.periodExpenses.length > 0 ? `
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-200 text-slate-500">
+                        <th class="py-2 pr-2">Date</th>
+                        <th class="py-2 pr-2">Category &amp; Purpose</th>
+                        <th class="py-2 pr-2">Paid By</th>
+                        <th class="py-2 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${cash.periodExpenses.map(e => `
+                        <tr>
+                          <td class="py-2 pr-2 text-slate-600 whitespace-nowrap">${formatDateDisplay(e.date)}</td>
+                          <td class="py-2 pr-2">
+                            <span class="font-medium text-slate-900">${escapeHtml(e.category)}</span>
+                            <div class="text-slate-500 text-[11px]">${escapeHtml(e.purpose)}</div>
+                          </td>
+                          <td class="py-2 pr-2 text-slate-600">${escapeHtml(e.paidBy)}</td>
+                          <td class="py-2 text-right font-semibold text-rose-700 tabular-nums">${formatTaka(e.amount)}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<p class="text-xs text-slate-400 italic">No expenses in this period.</p>'}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      // Attach listeners
+      document.getElementById('report-month-select').addEventListener('change', (e) => {
+        reportFilter.month = Number(e.target.value);
+        renderApp();
+      });
+      document.getElementById('report-year-select').addEventListener('change', (e) => {
+        reportFilter.year = Number(e.target.value);
+        renderApp();
+      });
+      document.getElementById('print-report-btn').addEventListener('click', () => window.print());
+      document.getElementById('export-report-csv-btn').addEventListener('click', () => exportCashReportCsv(reportFilter.year, reportFilter.month));
+
+      if (session.signedIn) {
+        document.getElementById('dash-add-contrib-btn').addEventListener('click', () => openContributionModal());
+        document.getElementById('dash-add-expense-btn').addEventListener('click', () => openExpenseModal());
+        document.getElementById('edit-opening-bal-btn').addEventListener('click', openOpeningBalanceModal);
+        document.getElementById('publish-summary-toggle').addEventListener('change', togglePublicSummary);
+      }
+
+      renderCashFlowChart(reportFilter.year);
+    }
+
+    function renderCashFlowChart(year) {
+      const canvas = document.getElementById('cashflow-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const monthlyReceipts = Array(12).fill(0);
+      const monthlyExpenses = Array(12).fill(0);
+
+      db.contributions.forEach(c => {
+        if (!c.paymentDate) return;
+        const y = Number(c.paymentDate.slice(0, 4));
+        const m = Number(c.paymentDate.slice(5, 7));
+        if (y === year && m >= 1 && m <= 12) {
+          monthlyReceipts[m - 1] += Number(c.amount) || 0;
+        }
+      });
+
+      db.expenses.forEach(e => {
+        if (!e.date) return;
+        const y = Number(e.date.slice(0, 4));
+        const m = Number(e.date.slice(5, 7));
+        if (y === year && m >= 1 && m <= 12) {
+          monthlyExpenses[m - 1] += Number(e.amount) || 0;
+        }
+      });
+
+      if (cashChartInstance) {
+        cashChartInstance.destroy();
+      }
+
+      cashChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: SHORT_MONTHS,
+          datasets: [
+            {
+              label: 'Receipts (৳)',
+              data: monthlyReceipts,
+              backgroundColor: 'rgba(5, 150, 105, 0.85)',
+              borderRadius: 6
+            },
+            {
+              label: 'Expenses (৳)',
+              data: monthlyExpenses,
+              backgroundColor: 'rgba(225, 29, 72, 0.8)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ৳${Number(ctx.raw).toLocaleString('en-BD')}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: (val) => '৳' + Number(val).toLocaleString('en-BD')
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function openOpeningBalanceModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">Set Base Opening Balance</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-xs text-slate-600 mb-4">This is the starting cash balance before any recorded contributions or expenses in the system. Period opening balances automatically roll forward from this amount.</p>
+          <form id="opening-bal-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Opening Balance (৳)</label>
+              <input type="number" step="1" min="0" id="opening-bal-input" value="${Number(db.settings.openingBalance) || 0}" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-medium hover:bg-brand-800">Save Balance</button>
+            </div>
+          </form>
+        </div>
+      `, 'max-w-md');
+
+      document.getElementById('opening-bal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = Number(document.getElementById('opening-bal-input').value);
+        if (isNaN(val) || val < 0) {
+          showToast('Opening balance must be 0 or greater.', 'error');
+          return;
+        }
+        db.settings.openingBalance = val;
+        saveDatabase();
+        closeModal();
+        showToast('Opening balance updated.');
+        renderApp();
+      });
+    }
+
+    // =========================================================
+    // View 2: Annual Contribution Register
+    // =========================================================
+    function renderAnnualRegister(container) {
+      if (!session.signedIn) {
+        renderDashboard(container);
+        return;
+      }
+
+      const years = getAvailableYears();
+      const searchQ = registerState.search.trim().toLowerCase();
+      const filteredWW = db.wellWishers
+        .filter(w => !searchQ || w.name.toLowerCase().includes(searchQ) || w.phoneRaw.toLowerCase().includes(searchQ))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      // Build matrix: wwId -> [12 months sums]
+      const monthlyTotals = Array(12).fill(0);
+      let grandTotal = 0;
+
+      const rows = filteredWW.map(ww => {
+        const months = Array.from({ length: 12 }, () => ({ sum: 0, items: [] }));
+        db.contributions.forEach(c => {
+          if (c.wellWisherId === ww.id && Number(c.coveredYear) === registerState.year) {
+            const mIdx = Number(c.coveredMonth) - 1;
+            if (mIdx >= 0 && mIdx < 12) {
+              months[mIdx].sum += Number(c.amount) || 0;
+              months[mIdx].items.push(c);
+            }
+          }
+        });
+        const annualSum = months.reduce((s, m) => s + m.sum, 0);
+        months.forEach((m, idx) => { monthlyTotals[idx] += m.sum; });
+        grandTotal += annualSum;
+        return { ww, months, annualSum };
+      });
+
+      document.getElementById('print-subtitle').textContent = `Annual Contribution Register (${registerState.year}) — Grouped by Covered Month`;
+      document.getElementById('print-timestamp').textContent = `Generated: ${new Date().toLocaleString('en-GB')}`;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 print-card">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Annual Contribution Register &mdash; ${registerState.year}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Grouped by <strong>covered month</strong>. Click any monthly total to view individual payments, or message a well-wisher directly on WhatsApp.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="reg-search-input" value="${escapeHtml(registerState.search)}" placeholder="Search contributor..." class="pl-9 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 w-44 sm:w-56" />
+              </div>
+              <select id="reg-year-select" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+                ${years.map(y => `<option value="${y}" ${registerState.year === y ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+              <button type="button" id="reg-add-contrib-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Payment</span>
+              </button>
+              <button type="button" id="reg-csv-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto mt-4">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold sticky left-0 bg-slate-50 z-10 min-w-[230px]">Well-Wisher &amp; Contact</th>
+                  ${SHORT_MONTHS.map(m => `<th class="py-2.5 px-2 font-semibold text-right min-w-[68px]">${m}</th>`).join('')}
+                  <th class="py-2.5 px-3 font-bold text-right bg-emerald-50/70 text-brand-900 min-w-[90px]">Annual</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${rows.length > 0 ? rows.map(row => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-2.5 px-3 sticky left-0 bg-white z-10 border-r border-slate-100">
+                      <div class="font-semibold text-slate-900">${escapeHtml(row.ww.name)}</div>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span class="text-[11px] text-slate-500 tabular-nums">${escapeHtml(row.ww.phoneRaw)}</span>
+                        <a href="${buildWhatsAppUrl(row.ww.phoneDigits)}" target="_blank" rel="noopener noreferrer" title="Message on WhatsApp" class="no-print inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold transition">
+                          <i data-lucide="message-circle" class="w-3 h-3"></i>
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    </td>
+                    ${row.months.map((cell, mIdx) => `
+                      <td class="py-2 px-2 text-right tabular-nums">
+                        ${cell.sum > 0
+                          ? `<button type="button" data-ww="${row.ww.id}" data-month="${mIdx + 1}" class="reg-cell-btn inline-flex items-center justify-end gap-1 px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold transition w-full">
+                              <span>${formatTaka(cell.sum)}</span>
+                              ${cell.items.length > 1 ? `<span class="text-[10px] bg-emerald-200/80 text-emerald-900 px-1 rounded">${cell.items.length}</span>` : ''}
+                            </button>`
+                          : `<button type="button" data-ww="${row.ww.id}" data-month="${mIdx + 1}" class="reg-cell-btn text-slate-300 hover:text-brand-700 hover:bg-slate-100 px-2 py-1 rounded-md w-full text-right transition">&mdash;</button>`
+                        }
+                      </td>
+                    `).join('')}
+                    <td class="py-2.5 px-3 text-right font-bold text-brand-900 bg-emerald-50/40 tabular-nums">${formatTaka(row.annualSum)}</td>
+                  </tr>
+                `).join('') : `
+                  <tr>
+                    <td colspan="14" class="py-8 text-center text-slate-400">No well-wishers match your search.</td>
+                  </tr>
+                `}
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-900">
+                  <td class="py-2.5 px-3 sticky left-0 bg-slate-100 z-10">Monthly Totals (${registerState.year})</td>
+                  ${monthlyTotals.map(t => `<td class="py-2.5 px-2 text-right tabular-nums">${t > 0 ? formatTaka(t) : '৳0'}</td>`).join('')}
+                  <td class="py-2.5 px-3 text-right bg-brand-100 text-brand-900 tabular-nums">${formatTaka(grandTotal)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const searchInput = document.getElementById('reg-search-input');
+      searchInput.addEventListener('input', (e) => {
+        registerState.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderApp();
+        const newInput = document.getElementById('reg-search-input');
+        if (newInput) {
+          newInput.focus();
+          newInput.setSelectionRange(pos, pos);
+        }
+      });
+
+      document.getElementById('reg-year-select').addEventListener('change', (e) => {
+        registerState.year = Number(e.target.value);
+        renderApp();
+      });
+      document.getElementById('reg-add-contrib-btn').addEventListener('click', () => openContributionModal(null, { coveredYear: registerState.year }));
+      document.getElementById('reg-csv-btn').addEventListener('click', () => exportRegisterCsv(registerState.year, rows, monthlyTotals, grandTotal));
+
+      container.querySelectorAll('.reg-cell-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openCellPaymentsModal(btn.dataset.ww, Number(btn.dataset.month), registerState.year);
+        });
+      });
+    }
+
+    function openCellPaymentsModal(wwId, month, year) {
+      const ww = getWellWisherById(wwId);
+      if (!ww) return;
+      const items = db.contributions
+        .filter(c => c.wellWisherId === wwId && Number(c.coveredMonth) === month && Number(c.coveredYear) === year)
+        .sort((a, b) => b.paymentDate.localeCompare(a.paymentDate));
+      const total = items.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">${escapeHtml(ww.name)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${MONTHS[month - 1]} ${year} Contributions &bull; Total: <strong class="text-emerald-700">${formatTaka(total)}</strong></p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 mb-4">
+            <span class="text-xs text-slate-700 font-medium">${escapeHtml(ww.phoneRaw)}</span>
+            <a href="${buildWhatsAppUrl(ww.phoneDigits)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              <span>Message on WhatsApp</span>
+            </a>
+          </div>
+
+          ${items.length > 0 ? `
+            <div class="space-y-2.5 max-h-64 overflow-y-auto">
+              ${items.map(c => `
+                <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-slate-900 tabular-nums">${formatTaka(c.amount)}</div>
+                    <div class="text-xs text-slate-500">Paid on ${formatDateDisplay(c.paymentDate)}${c.note ? ` &bull; ${escapeHtml(c.note)}` : ''}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-edit="${c.id}" class="cell-edit-btn p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" title="Edit">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" data-del="${c.id}" class="cell-del-btn p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50" title="Delete">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="text-sm text-slate-500 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">No payments recorded for ${MONTHS[month - 1]} ${year}.</p>
+          `}
+
+          <div class="flex justify-between items-center gap-2 mt-5 pt-4 border-t border-slate-100">
+            <button type="button" id="cell-add-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Payment for ${SHORT_MONTHS[month - 1]}</span>
+            </button>
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50">Close</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('cell-add-btn').addEventListener('click', () => {
+        openContributionModal(null, { wellWisherId: wwId, coveredMonth: month, coveredYear: year });
+      });
+      document.querySelectorAll('.cell-edit-btn').forEach(b => {
+        b.addEventListener('click', () => openContributionModal(b.dataset.edit));
+      });
+      document.querySelectorAll('.cell-del-btn').forEach(b => {
+        b.addEventListener('click', () => deleteContribution(b.dataset.del));
+      });
+    }
+
+    // =========================================================
+    // View 3: Contributions Ledger
+    // =========================================================
+    function renderContributions(container) {
+      if (!session.signedIn) {
+        renderDashboard(container);
+        return;
+      }
+
+      const years = getAvailableYears();
+      const q = contribFilter.search.trim().toLowerCase();
+      const filtered = db.contributions
+        .filter(c => {
+          if (contribFilter.year && Number(c.coveredYear) !== contribFilter.year) return false;
+          if (contribFilter.month && Number(c.coveredMonth) !== contribFilter.month) return false;
+          if (q) {
+            const ww = getWellWisherById(c.wellWisherId);
+            const name = ww ? ww.name.toLowerCase() : '';
+            const note = (c.note || '').toLowerCase();
+            if (!name.includes(q) && !note.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.paymentDate.localeCompare(a.paymentDate));
+
+      const totalFiltered = filtered.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Contribution Records</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Payment date is tracked separately from the covered contribution month &amp; year.</p>
+            </div>
+            <button type="button" id="add-contrib-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Contribution</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 my-4">
+            <div class="relative flex-1 min-w-[180px]">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="con-search" value="${escapeHtml(contribFilter.search)}" placeholder="Search contributor or note..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <select id="con-month" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="0" ${contribFilter.month === 0 ? 'selected' : ''}>All Covered Months</option>
+              ${MONTHS.map((m, i) => `<option value="${i + 1}" ${contribFilter.month === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+            <select id="con-year" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="0" ${contribFilter.year === 0 ? 'selected' : ''}>All Years</option>
+              ${years.map(y => `<option value="${y}" ${contribFilter.year === y ? 'selected' : ''}>${y}</option>`).join('')}
+            </select>
+            <div class="text-xs font-semibold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 tabular-nums">
+              Total: ${formatTaka(totalFiltered)} (${filtered.length})
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Contributor</th>
+                  <th class="py-2.5 px-3 font-semibold">Payment Date</th>
+                  <th class="py-2.5 px-3 font-semibold">Covers Month</th>
+                  <th class="py-2.5 px-3 font-semibold">Note</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Amount</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.length > 0 ? filtered.map(c => {
+                  const ww = getWellWisherById(c.wellWisherId);
+                  const payMonth = c.paymentDate ? Number(c.paymentDate.slice(5, 7)) : 0;
+                  const payYear = c.paymentDate ? Number(c.paymentDate.slice(0, 4)) : 0;
+                  const isLate = payYear > c.coveredYear || (payYear === c.coveredYear && payMonth > c.coveredMonth);
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(ww ? ww.name : 'Unknown')}</td>
+                      <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${formatDateDisplay(c.paymentDate)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">
+                        <span class="font-medium text-slate-800">${MONTHS[c.coveredMonth - 1]} ${c.coveredYear}</span>
+                        ${isLate ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Late</span>' : ''}
+                      </td>
+                      <td class="py-2.5 px-3 text-slate-500 text-xs">${escapeHtml(c.note || '—')}</td>
+                      <td class="py-2.5 px-3 text-right font-bold text-emerald-700 tabular-nums">${formatTaka(c.amount)}</td>
+                      <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        <button type="button" data-edit="${c.id}" class="con-edit-btn p-1.5 rounded-lg text-slate-500 hover:text-brand-700 hover:bg-slate-100" title="Edit">
+                          <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" data-del="${c.id}" class="con-del-btn p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50" title="Delete">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('') : `
+                  <tr><td colspan="6" class="py-8 text-center text-slate-400">No contributions found for the selected filters.</td></tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('add-contrib-btn').addEventListener('click', () => openContributionModal());
+      const sInput = document.getElementById('con-search');
+      sInput.addEventListener('input', (e) => {
+        contribFilter.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderApp();
+        const ni = document.getElementById('con-search');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      });
+      document.getElementById('con-month').addEventListener('change', (e) => { contribFilter.month = Number(e.target.value); renderApp(); });
+      document.getElementById('con-year').addEventListener('change', (e) => { contribFilter.year = Number(e.target.value); renderApp(); });
+      container.querySelectorAll('.con-edit-btn').forEach(b => b.addEventListener('click', () => openContributionModal(b.dataset.edit)));
+      container.querySelectorAll('.con-del-btn').forEach(b => b.addEventListener('click', () => deleteContribution(b.dataset.del)));
+    }
+
+    function openContributionModal(editId = null, prefill = {}) {
+      const existing = editId ? db.contributions.find(c => c.id === editId) : null;
+      const todayIso = '2026-12-09';
+      const defaultWWId = existing ? existing.wellWisherId : (prefill.wellWisherId || (db.wellWishers[0]?.id || 'NEW'));
+      const defaultAmt = existing ? existing.amount : '';
+      const defaultPayDate = existing ? existing.paymentDate : todayIso;
+      const defaultCovMonth = existing ? existing.coveredMonth : (prefill.coveredMonth || 12);
+      const defaultCovYear = existing ? existing.coveredYear : (prefill.coveredYear || 2026);
+      const defaultNote = existing ? (existing.note || '') : '';
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">${existing ? 'Edit Contribution' : 'Record Contribution'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <form id="contrib-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Well-Wisher *</label>
+              <select id="cf-ww" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+                ${db.wellWishers.map(w => `<option value="${w.id}" ${defaultWWId === w.id ? 'selected' : ''}>${escapeHtml(w.name)} (${escapeHtml(w.phoneRaw)})</option>`).join('')}
+                <option value="NEW" ${defaultWWId === 'NEW' ? 'selected' : ''}>+ Create New Well-Wisher Profile</option>
+              </select>
+            </div>
+
+            <div id="cf-new-ww-box" class="${defaultWWId === 'NEW' ? '' : 'hidden'} bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">New Well-Wisher Name *</label>
+                <input type="text" id="cf-new-name" placeholder="e.g., Adv. Rafiqul Islam" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Bangladeshi Mobile Number *</label>
+                <input type="text" id="cf-new-phone" placeholder="017XXXXXXXX or +88017XXXXXXXX" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Amount (৳) *</label>
+                <input type="number" id="cf-amount" min="1" step="any" required value="${defaultAmt}" placeholder="e.g., 3000" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Actual Payment Date *</label>
+                <input type="date" id="cf-paydate" required value="${defaultPayDate}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Covers Month *</label>
+                <select id="cf-covmonth" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                  ${MONTHS.map((m, i) => `<option value="${i + 1}" ${defaultCovMonth === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Covers Year *</label>
+                <input type="number" id="cf-covyear" min="2020" max="2035" required value="${defaultCovYear}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Note (Optional)</label>
+              <input type="text" id="cf-note" value="${escapeHtml(defaultNote)}" placeholder="e.g., Late payment for November" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+
+            <p id="cf-error" class="text-xs text-rose-600 hidden"></p>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">${existing ? 'Save Changes' : 'Save Contribution'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      const wwSelect = document.getElementById('cf-ww');
+      const newBox = document.getElementById('cf-new-ww-box');
+      wwSelect.addEventListener('change', () => {
+        if (wwSelect.value === 'NEW') newBox.classList.remove('hidden');
+        else newBox.classList.add('hidden');
+      });
+
+      document.getElementById('contrib-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('cf-error');
+        errEl.classList.add('hidden');
+
+        let wellWisherId = wwSelect.value;
+        if (wellWisherId === 'NEW') {
+          const newName = document.getElementById('cf-new-name').value.trim();
+          const newPhone = document.getElementById('cf-new-phone').value.trim();
+          if (!newName) {
+            errEl.textContent = 'Please enter the new well-wisher\'s name.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const phoneRes = parseBangladeshPhone(newPhone);
+          if (!phoneRes.valid) {
+            errEl.textContent = phoneRes.error;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const newProfile = {
+            id: generateId('ww'),
+            name: newName,
+            phoneRaw: phoneRes.localDisplay,
+            phoneDigits: phoneRes.digits
+          };
+          db.wellWishers.push(newProfile);
+          wellWisherId = newProfile.id;
+        }
+
+        const amount = Number(document.getElementById('cf-amount').value);
+        const paymentDate = document.getElementById('cf-paydate').value;
+        const coveredMonth = Number(document.getElementById('cf-covmonth').value);
+        const coveredYear = Number(document.getElementById('cf-covyear').value);
+        const note = document.getElementById('cf-note').value.trim();
+
+        if (!amount || amount <= 0) {
+          errEl.textContent = 'Contribution amount must be greater than ৳0.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!paymentDate) {
+          errEl.textContent = 'Actual payment date is required.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (existing) {
+          existing.wellWisherId = wellWisherId;
+          existing.amount = amount;
+          existing.paymentDate = paymentDate;
+          existing.coveredMonth = coveredMonth;
+          existing.coveredYear = coveredYear;
+          existing.note = note;
+          showToast('Contribution updated.');
+        } else {
+          db.contributions.push({
+            id: generateId('con'),
+            wellWisherId,
+            amount,
+            paymentDate,
+            coveredMonth,
+            coveredYear,
+            note
+          });
+          showToast('Contribution recorded.');
+        }
+
+        saveDatabase();
+        closeModal();
+        renderApp();
+      });
+    }
+
+    function deleteContribution(id) {
+      const target = db.contributions.find(c => c.id === id);
+      if (!target) return;
+      const ww = getWellWisherById(target.wellWisherId);
+      openConfirmDeleteModal(
+        'Delete Contribution?',
+        `Remove ${formatTaka(target.amount)} from ${ww ? ww.name : 'Unknown'} (paid ${formatDateDisplay(target.paymentDate)})? This will update the cash balance immediately.`,
+        () => {
+          db.contributions = db.contributions.filter(c => c.id !== id);
+          saveDatabase();
+          showToast('Contribution deleted.', 'info');
+          renderApp();
+        }
+      );
+    }
+
+    // =========================================================
+    // View 4: Expenses Ledger
+    // =========================================================
+    function renderExpenses(container) {
+      if (!session.signedIn) {
+        renderDashboard(container);
+        return;
+      }
+
+      const years = getAvailableYears();
+      const q = expenseFilter.search.trim().toLowerCase();
+      const filtered = db.expenses
+        .filter(e => {
+          if (!e.date) return false;
+          const y = Number(e.date.slice(0, 4));
+          const m = Number(e.date.slice(5, 7));
+          if (expenseFilter.year && y !== expenseFilter.year) return false;
+          if (expenseFilter.month && m !== expenseFilter.month) return false;
+          if (expenseFilter.category !== 'ALL' && e.category !== expenseFilter.category) return false;
+          if (q && !e.purpose.toLowerCase().includes(q) && !e.paidBy.toLowerCase().includes(q) && !e.category.toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const totalFiltered = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Expense Tracking</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Record organizational spending with category, purpose, and the person who made the payment.</p>
+            </div>
+            <button type="button" id="add-expense-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-semibold hover:bg-slate-900">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Expense</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 my-4">
+            <div class="relative flex-1 min-w-[180px]">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="exp-search" value="${escapeHtml(expenseFilter.search)}" placeholder="Search purpose or paid by..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            </div>
+            <select id="exp-month" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="0" ${expenseFilter.month === 0 ? 'selected' : ''}>All Months</option>
+              ${MONTHS.map((m, i) => `<option value="${i + 1}" ${expenseFilter.month === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+            <select id="exp-year" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="0" ${expenseFilter.year === 0 ? 'selected' : ''}>All Years</option>
+              ${years.map(y => `<option value="${y}" ${expenseFilter.year === y ? 'selected' : ''}>${y}</option>`).join('')}
+            </select>
+            <select id="exp-cat" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="ALL" ${expenseFilter.category === 'ALL' ? 'selected' : ''}>All Categories</option>
+              ${EXPENSE_CATEGORIES.map(cat => `<option value="${escapeHtml(cat)}" ${expenseFilter.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('')}
+            </select>
+            <div class="text-xs font-semibold text-rose-800 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 tabular-nums">
+              Total: ${formatTaka(totalFiltered)} (${filtered.length})
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <th class="py-2.5 px-3 font-semibold">Date</th>
+                  <th class="py-2.5 px-3 font-semibold">Category</th>
+                  <th class="py-2.5 px-3 font-semibold">Purpose</th>
+                  <th class="py-2.5 px-3 font-semibold">Paid By</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Amount</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.length > 0 ? filtered.map(e => `
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${formatDateDisplay(e.date)}</td>
+                    <td class="py-2.5 px-3">
+                      <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(e.category)}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-slate-800">${escapeHtml(e.purpose)}</td>
+                    <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${escapeHtml(e.paidBy)}</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-rose-700 tabular-nums">${formatTaka(e.amount)}</td>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                      <button type="button" data-edit="${e.id}" class="exp-edit-btn p-1.5 rounded-lg text-slate-500 hover:text-brand-700 hover:bg-slate-100" title="Edit">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                      </button>
+                      <button type="button" data-del="${e.id}" class="exp-del-btn p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50" title="Delete">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </td>
+                  </tr>
+                `).join('') : `
+                  <tr><td colspan="6" class="py-8 text-center text-slate-400">No expenses match your filters.</td></tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('add-expense-btn').addEventListener('click', () => openExpenseModal());
+      const sInput = document.getElementById('exp-search');
+      sInput.addEventListener('input', (e) => {
+        expenseFilter.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderApp();
+        const ni = document.getElementById('exp-search');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      });
+      document.getElementById('exp-month').addEventListener('change', (e) => { expenseFilter.month = Number(e.target.value); renderApp(); });
+      document.getElementById('exp-year').addEventListener('change', (e) => { expenseFilter.year = Number(e.target.value); renderApp(); });
+      document.getElementById('exp-cat').addEventListener('change', (e) => { expenseFilter.category = e.target.value; renderApp(); });
+      container.querySelectorAll('.exp-edit-btn').forEach(b => b.addEventListener('click', () => openExpenseModal(b.dataset.edit)));
+      container.querySelectorAll('.exp-del-btn').forEach(b => b.addEventListener('click', () => deleteExpense(b.dataset.del)));
+    }
+
+    function openExpenseModal(editId = null) {
+      const existing = editId ? db.expenses.find(e => e.id === editId) : null;
+      const defaultDate = existing ? existing.date : '2026-12-09';
+      const defaultAmt = existing ? existing.amount : '';
+      const defaultCat = existing ? existing.category : EXPENSE_CATEGORIES[0];
+      const defaultPurpose = existing ? existing.purpose : '';
+      const defaultPaidBy = existing ? existing.paidBy : (session.user?.name || '');
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">${existing ? 'Edit Expense' : 'Record Expense'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="expense-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Date *</label>
+                <input type="date" id="ef-date" required value="${defaultDate}" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Amount (৳) *</label>
+                <input type="number" id="ef-amount" min="1" step="any" required value="${defaultAmt}" placeholder="e.g., 1500" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Category *</label>
+              <select id="ef-cat" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                ${EXPENSE_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${defaultCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Purpose *</label>
+              <input type="text" id="ef-purpose" required value="${escapeHtml(defaultPurpose)}" placeholder="What was this spent on?" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Person Who Made Payment *</label>
+              <input type="text" id="ef-paidby" required value="${escapeHtml(defaultPaidBy)}" placeholder="e.g., Tanvir Ahmed" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <p id="ef-error" class="text-xs text-rose-600 hidden"></p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold hover:bg-slate-900">${existing ? 'Save Changes' : 'Save Expense'}</button>
+            </div>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('expense-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('ef-error');
+        errEl.classList.add('hidden');
+
+        const date = document.getElementById('ef-date').value;
+        const amount = Number(document.getElementById('ef-amount').value);
+        const category = document.getElementById('ef-cat').value;
+        const purpose = document.getElementById('ef-purpose').value.trim();
+        const paidBy = document.getElementById('ef-paidby').value.trim();
+
+        if (!date || !purpose || !paidBy || !amount || amount <= 0) {
+          errEl.textContent = 'Please complete all required fields with a positive amount.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (existing) {
+          existing.date = date;
+          existing.amount = amount;
+          existing.category = category;
+          existing.purpose = purpose;
+          existing.paidBy = paidBy;
+          showToast('Expense updated.');
+        } else {
+          db.expenses.push({ id: generateId('exp'), date, amount, category, purpose, paidBy });
+          showToast('Expense recorded.');
+        }
+
+        saveDatabase();
+        closeModal();
+        renderApp();
+      });
+    }
+
+    function deleteExpense(id) {
+      const target = db.expenses.find(e => e.id === id);
+      if (!target) return;
+      openConfirmDeleteModal(
+        'Delete Expense?',
+        `Remove expense "${target.purpose}" (${formatTaka(target.amount)} on ${formatDateDisplay(target.date)})?`,
+        () => {
+          db.expenses = db.expenses.filter(e => e.id !== id);
+          saveDatabase();
+          showToast('Expense deleted.', 'info');
+          renderApp();
+        }
+      );
+    }
+
+    // =========================================================
+    // View 5: Well-Wisher Profiles
+    // =========================================================
+    function renderWellWishers(container) {
+      if (!session.signedIn) {
+        renderDashboard(container);
+        return;
+      }
+
+      const list = [...db.wellWishers].sort((a, b) => a.name.localeCompare(b.name));
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Well-Wisher Profiles &amp; Contacts</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Save each well-wisher's Bangladeshi mobile number once and reuse it every month. Private to signed-in committee members.</p>
+            </div>
+            <button type="button" id="add-ww-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-700 text-white text-xs sm:text-sm font-semibold hover:bg-brand-800">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Add Well-Wisher</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
+            ${list.map(w => {
+              const totalContributed = db.contributions
+                .filter(c => c.wellWisherId === w.id)
+                .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+              return `
+                <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-brand-300 transition">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(w.name)}</h3>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-edit="${w.id}" class="ww-edit-btn p-1 rounded-md text-slate-400 hover:text-brand-700 hover:bg-slate-100" title="Edit">
+                          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" data-del="${w.id}" class="ww-del-btn p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1 tabular-nums">${escapeHtml(w.phoneRaw)}</p>
+                    <p class="text-xs text-slate-500 mt-2">Lifetime Contributions: <strong class="text-emerald-700 tabular-nums">${formatTaka(totalContributed)}</strong></p>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400 font-mono">wa.me/${escapeHtml(w.phoneDigits)}</span>
+                    <a href="${buildWhatsAppUrl(w.phoneDigits)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                      <span>Message on WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('add-ww-btn').addEventListener('click', () => openWellWisherModal());
+      container.querySelectorAll('.ww-edit-btn').forEach(b => b.addEventListener('click', () => openWellWisherModal(b.dataset.edit)));
+      container.querySelectorAll('.ww-del-btn').forEach(b => b.addEventListener('click', () => deleteWellWisher(b.dataset.del)));
+    }
+
+    function openWellWisherModal(editId = null) {
+      const existing = editId ? getWellWisherById(editId) : null;
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-slate-900">${existing ? 'Edit Well-Wisher Profile' : 'New Well-Wisher Profile'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form id="ww-form" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
+              <input type="text" id="ww-name" required value="${existing ? escapeHtml(existing.name) : ''}" placeholder="e.g., Adv. Mahmudul Hasan" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Bangladeshi Mobile Number *</label>
+              <input type="text" id="ww-phone" required value="${existing ? escapeHtml(existing.phoneRaw) : ''}" placeholder="01XXXXXXXXX or +8801XXXXXXXXX" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm" />
+              <p class="text-[11px] text-slate-500 mt-1">Accepts local (01XXXXXXXXX) or international (+8801XXXXXXXXX). Spaces and hyphens are automatically cleaned for WhatsApp links.</p>
+            </div>
+            <p id="ww-error" class="text-xs text-rose-600 hidden"></p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">${existing ? 'Save Profile' : 'Create Profile'}</button>
+            </div>
+          </form>
+        </div>
+      `, 'max-w-md');
+
+      document.getElementById('ww-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('ww-error');
+        errEl.classList.add('hidden');
+
+        const name = document.getElementById('ww-name').value.trim();
+        const phoneInput = document.getElementById('ww-phone').value.trim();
+        if (!name) {
+          errEl.textContent = 'Name is required.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const phoneRes = parseBangladeshPhone(phoneInput);
+        if (!phoneRes.valid) {
+          errEl.textContent = phoneRes.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (existing) {
+          existing.name = name;
+          existing.phoneRaw = phoneRes.localDisplay;
+          existing.phoneDigits = phoneRes.digits;
+          showToast('Well-wisher profile updated.');
+        } else {
+          db.wellWishers.push({
+            id: generateId('ww'),
+            name,
+            phoneRaw: phoneRes.localDisplay,
+            phoneDigits: phoneRes.digits
+          });
+          showToast('Well-wisher profile created.');
+        }
+
+        saveDatabase();
+        closeModal();
+        renderApp();
+      });
+    }
+
+    function deleteWellWisher(id) {
+      const ww = getWellWisherById(id);
+      if (!ww) return;
+      const linkedCount = db.contributions.filter(c => c.wellWisherId === id).length;
+      if (linkedCount > 0) {
+        showToast(`Cannot delete ${ww.name} because they have ${linkedCount} recorded contribution(s).`, 'error');
+        return;
+      }
+      openConfirmDeleteModal(
+        'Delete Well-Wisher Profile?',
+        `Remove ${ww.name} (${ww.phoneRaw}) from the directory?`,
+        () => {
+          db.wellWishers = db.wellWishers.filter(w => w.id !== id);
+          saveDatabase();
+          showToast('Well-wisher profile deleted.', 'info');
+          renderApp();
+        }
+      );
+    }
+
+    // =========================================================
+    // CSV Exports (Strict Privacy: Never export phone/WhatsApp in public reports)
+    // =========================================================
+    function downloadCsv(filename, rows) {
+      const csvContent = rows.map(r => r.map(cell => {
+        const str = String(cell === null || cell === undefined ? '' : cell);
+        return `"${str.replace(/"/g, '""')}"`;
+      }).join(',')).join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCashReportCsv(year, month) {
+      const cash = computeCashReport(year, month);
+      const periodLabel = month === 0 ? `${year}_Annual` : `${year}_${SHORT_MONTHS[month - 1]}`;
+      const rows = [
+        ['BICS Law Faculty, CU - Cash Flow Report'],
+        ['Period', month === 0 ? `Full Year ${year}` : `${MONTHS[month - 1]} ${year}`],
+        ['Basis', 'Actual Payment Date'],
+        [],
+        ['Summary', 'Amount (BDT)'],
+        ['Opening Balance', cash.openingBalance],
+        ['Cash Receipts', cash.receipts],
+        ['Expenses Paid', cash.expenses],
+        ['Closing Balance', cash.closingBalance]
+      ];
+
+      if (session.signedIn) {
+        rows.push([], ['Receipts Detail (Names Private - Committee Export)']);
+        rows.push(['Payment Date', 'Contributor', 'Covers Month', 'Covers Year', 'Note', 'Amount (BDT)']);
+        cash.periodContributions.forEach(c => {
+          const ww = getWellWisherById(c.wellWisherId);
+          rows.push([c.paymentDate, ww ? ww.name : 'Unknown', MONTHS[c.coveredMonth - 1], c.coveredYear, c.note || '', c.amount]);
+        });
+        rows.push([], ['Expenses Detail']);
+        rows.push(['Date', 'Category', 'Purpose', 'Paid By', 'Amount (BDT)']);
+        cash.periodExpenses.forEach(e => {
+          rows.push([e.date, e.category, e.purpose, e.paidBy, e.amount]);
+        });
+      } else {
+        rows.push([], ['Note', 'Individual contributor names, payment histories, and contact details are excluded from public reports.']);
+      }
+
+      downloadCsv(`BICS_Law_CU_Cash_Report_${periodLabel}.csv`, rows);
+      showToast('Cash report CSV downloaded.');
+    }
+
+    function exportRegisterCsv(year, rowsData, monthlyTotals, grandTotal) {
+      // Strictly exclude phone numbers and WhatsApp links from exported register CSV as well
+      const header = ['Well-Wisher', ...SHORT_MONTHS, 'Annual Total (BDT)'];
+      const csvRows = [header];
+      rowsData.forEach(r => {
+        csvRows.push([r.ww.name, ...r.months.map(m => m.sum), r.annualSum]);
+      });
+      csvRows.push(['Monthly Totals', ...monthlyTotals, grandTotal]);
+      downloadCsv(`BICS_Law_CU_Annual_Register_${year}.csv`, csvRows);
+      showToast(`Annual register CSV (${year}) downloaded.`);
+    }
+
+    // =========================================================
+    // Main Render Loop
+    // =========================================================
+    function renderApp() {
+      renderHeader();
+      const container = document.getElementById('app-content');
+      if (activeTab === 'dashboard') renderDashboard(container);
+      else if (activeTab === 'register') renderAnnualRegister(container);
+      else if (activeTab === 'contributions') renderContributions(container);
+      else if (activeTab === 'expenses') renderExpenses(container);
+      else if (activeTab === 'wellwishers') renderWellWishers(container);
+
+      if (window.lucide) window.lucide.createIcons();
+      updateStorageStatus(true);
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', renderApp);
+  </script>
+</body>
+</html>
